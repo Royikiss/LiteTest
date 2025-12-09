@@ -16,7 +16,7 @@ extern "C" {
 #include "internal/lite_test_io.h"
 
 // 3. 声明运行器入口 (将在 src/lite_test.c 实现)
-int RUN_ALL_TESTS(int argc, char* argv[]);
+int RUN_ALL_TESTS(void);
 
 #ifdef __cplusplus
 }

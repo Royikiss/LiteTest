@@ -17,4 +17,6 @@
 // 启用 ANSI 颜色输出 (1:启用, 0:禁用)
 #define LITE_CONFIG_COLOR_ENABLE    1
 
+#define LITE_CONFIG_VERBOSE_ENABLE  1
+
 #endif // LITE_TEST_CONFIG_H

@@ -3,6 +3,8 @@
 #ifndef LITE_TEST_DEF_H
 #define LITE_TEST_DEF_H
 
+#include "../lite_test_config.h"
+
 // 测试函数的函数指针类型
 typedef void (*LiteTestFunc)(void);
 
@@ -19,6 +21,12 @@ typedef struct {
     int total_tests;
     int failed_tests;
     int passing_tests;
+
+    // 局部统计
+    #if LITE_CONFIG_VERBOSE_ENABLE
+    int current_assert_total;
+    int current_assert_fail;
+    #endif
 } LiteTestState;
 
 // 声明全局状态(在 .c 中定义)
