@@ -235,12 +235,40 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
+/**
+ * @def EXPECT_STREQ
+ * @brief 字符串相等断言, 用于显示字符串比较，EXPECT_EQ也可以用于字符串但不显示内容
+ */
 #define EXPECT_STREQ(expected, actual) LITE_EXPECT_STREQ(expected, actual)
+
+/**
+ * @def EXPECT_STRNE
+ * @brief 字符串不等断言, 用于显示字符串比较，EXPECT_NE也可以用于字符串但不显示内容
+ */
 #define EXPECT_STRNE(expected, actual) LITE_EXPECT_STRNE(expected, actual)
 
+/**
+ * @def EXPECT_LT
+ * @brief 小于断言
+ */
 #define EXPECT_LT(expected, actual) LITE_TEST_OP(expected, actual, < , "<")
+
+/**
+ * @def EXPECT_LE
+ * @brief 小于等于断言
+ */
 #define EXPECT_LE(expected, actual) LITE_TEST_OP(expected, actual, <=, "<=")
+
+/**
+ * @def EXPECT_GT
+ * @brief 大于断言
+ */
 #define EXPECT_GT(expected, actual) LITE_TEST_OP(expected, actual, > , ">")
+
+/**
+ * @def EXPECT_GE
+ * @brief 大于等于断言
+ */
 #define EXPECT_GE(expected, actual) LITE_TEST_OP(expected, actual, >=, ">=")
 
 // ===================================================
@@ -257,6 +285,13 @@ void LiteTest_PrintUnknown(const void* val);
 //  通用原语断言（带 return）
 // ---------------------------------------------------
 
+/**
+ * @brief 通用比较断言原语（带 return）
+ * @param expected 期望值
+ * @param actual   实际值
+ * @param op       比较操作符
+ * @param fmt_op   操作符的字符串形式
+ */
 #define LITE_ASSERT_OP(expected, actual, op, fmt_op) do { \
     __typeof__(expected)   _val_exp = (expected); \
     __typeof__(actual)     _val_act = (actual); \
@@ -280,6 +315,10 @@ void LiteTest_PrintUnknown(const void* val);
 //  字符串断言（带 return）
 // ---------------------------------------------------
 
+/**
+ * @brief 字符串相等断言（带 return）
+ * @note  使用 uintptr_t 强转避免编译器"死代码检查"警告
+ */
 #define LITE_ASSERT_STREQ(expected, actual) do { \
     const char* _sa = (const char*)(uintptr_t)(expected); \
     const char* _sb = (const char*)(uintptr_t)(actual); \
@@ -297,6 +336,9 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
+/**
+ * @brief 字符串不等断言（带 return）
+ */
 #define LITE_ASSERT_STRNE(expected, actual) do { \
     const char* _sa = (const char*)(uintptr_t)(expected); \
     const char* _sb = (const char*)(uintptr_t)(actual); \
@@ -318,6 +360,9 @@ void LiteTest_PrintUnknown(const void* val);
 //  ASSERT 用户 API（智能路由）
 // ---------------------------------------------------
 
+/**
+ * @brief 相等断言（支持数值和字符串，失败后终止）
+ */
 #define ASSERT_EQ(expected, actual) do { \
     if (LITE_IS_STRING_TYPE(expected)) { \
         LITE_ASSERT_STREQ(expected, actual); \
@@ -326,6 +371,9 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
+/**
+ * @brief 不等断言（支持数值和字符串，失败后终止）
+ */
 #define ASSERT_NE(expected, actual) do { \
     if (LITE_IS_STRING_TYPE(expected)) { \
         LITE_ASSERT_STRNE(expected, actual); \
@@ -334,6 +382,9 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
+/**
+ * @brief 条件为真断言（失败后终止）
+ */
 #define ASSERT_TRUE(condition) do { \
     LOCAL_ASSERT_TOTAL_ADD; \
     if (!(condition)) { \
@@ -348,6 +399,9 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
+/**
+ * @brief 条件为假断言（失败后终止）
+ */
 #define ASSERT_FALSE(condition) do { \
     LOCAL_ASSERT_TOTAL_ADD; \
     if (condition) { \
@@ -362,12 +416,40 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
+/**
+ * @def ASSERT_STREQ
+ * @brief 字符串相等断言（失败后终止），用于显示字符串比较，ASSERT_EQ也可以用于字符串但不显示内容
+ */
 #define ASSERT_STREQ(expected, actual) LITE_ASSERT_STREQ(expected, actual)
+
+/**
+ * @def ASSERT_STRNE
+ * @brief 字符串不等断言（失败后终止）
+ */
 #define ASSERT_STRNE(expected, actual) LITE_ASSERT_STRNE(expected, actual)
 
+/**
+ * @def ASSERT_LT
+ * @brief 小于断言（失败后终止）
+ */
 #define ASSERT_LT(expected, actual) LITE_ASSERT_OP(expected, actual, < , "<")
+
+/**
+ * @def ASSERT_LE
+ * @brief 小于等于断言（失败后终止）
+ */ 
 #define ASSERT_LE(expected, actual) LITE_ASSERT_OP(expected, actual, <=, "<=")
+
+/**
+ * @def ASSERT_GT
+ * @brief 大于断言（失败后终止）
+ */
 #define ASSERT_GT(expected, actual) LITE_ASSERT_OP(expected, actual, > , ">")
+
+/**
+ * @def ASSERT_GE
+ * @brief 大于等于断言（失败后终止）
+ */
 #define ASSERT_GE(expected, actual) LITE_ASSERT_OP(expected, actual, >=, ">=")
 
 // ---------------------------------------------------
