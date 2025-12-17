@@ -238,8 +238,39 @@ TEST(ALL, Worng) {
 }
 
 // ==========================================
-// Main Function
+// ASSERT 系列测试 - 失败后立即终止
 // ==========================================
+
+TEST(AssertTests, AssertSuccess) {
+    int* ptr = (int*)0x1234;  // 非空指针
+    ASSERT_NOT_NULL(ptr);     // 通过，继续执行
+    ASSERT_EQ(5, 5);          // 通过
+    ASSERT_TRUE(1);           // 通过
+    ASSERT_FALSE(0);          // 通过
+    EXPECT_EQ(1, 1);          // 这行会执行
+}
+
+TEST(AssertTests, AssertFailEarly) {
+    EXPECT_EQ(1, 1);          // 通过 (1 assertion)
+    ASSERT_EQ(1, 2);          // 失败！立即终止 (1 assertion)
+    EXPECT_EQ(3, 3);          // 这行不会执行
+    EXPECT_EQ(4, 4);          // 这行也不会执行
+}
+
+TEST(AssertTests, NullPointerGuard) {
+    int* ptr = NULL;
+    ASSERT_NOT_NULL(ptr);     // 失败！立即终止
+    // 下面的代码不会执行，避免了空指针解引用
+    EXPECT_EQ(*ptr, 42);
+}
+
+// 对比：EXPECT 失败后继续执行
+TEST(AssertTests, ExpectContinues) {
+    EXPECT_EQ(1, 2);          // 失败，但继续
+    EXPECT_EQ(2, 3);          // 失败，但继续
+    EXPECT_EQ(3, 3);          // 通过
+    // 总共 3 个断言，2 个失败
+}
 
 int main(void) {
     return RUN_ALL_TESTS();

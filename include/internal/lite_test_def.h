@@ -23,7 +23,7 @@ typedef struct {
     int passing_tests;
 
     // 局部统计
-    #if LITE_CONFIG_VERBOSE_ENABLE
+    #ifdef LITE_CONFIG_VERBOSE_ENABLE
     int current_assert_total;
     int current_assert_fail;
     #endif

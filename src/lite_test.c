@@ -6,6 +6,7 @@
 #include "internal/lite_test_registry.h"
 #include "internal/lite_color.h"
 #include "lite_test_config.h"
+#include "lite_test_port.h"
 
 // ==========================================
 // 全局变量定义
@@ -38,10 +39,17 @@ void LiteTest_Register(LiteTestNode* test_case) {
 int RUN_ALL_TESTS(void) {
     LiteTestNode* current = g_head;
 
+    // 0. 调用移植层初始化钩子
+    LitePort_Init();
+
     // 1. 重置统计数据
     g_litetest_state.total_tests = 0;
     g_litetest_state.failed_tests = 0;
     g_litetest_state.passing_tests = 0;
+
+    #if LITE_CONFIG_TIMING_ENABLE
+    uint32_t start_time = LitePort_GetTickMs();
+    #endif
 
     // 2. 打印开始 Banner
     #if !LITE_CONFIG_COLOR_ENABLE
@@ -63,9 +71,9 @@ int RUN_ALL_TESTS(void) {
 
         // 打印运行中的 Banner
         #if LITE_CONFIG_COLOR_ENABLE
-            LITE_PRINT(BLUE("[  RUN     ]")" %s.%s\n", current->suite_name, current->test_name);
+            LITE_PRINT(BLUE("[ RUN      ]")" %s.%s\n", current->suite_name, current->test_name);
         #else
-            LITE_PRINT("[  RUN     ] %s.%s\n", current->suite_name, current->test_name);
+            LITE_PRINT("[ RUN      ] %s.%s\n", current->suite_name, current->test_name);
         #endif
 
         // 执行测试主体
@@ -118,24 +126,35 @@ int RUN_ALL_TESTS(void) {
     }
 
     // 4. 打印结束 Banner
+    #if LITE_CONFIG_TIMING_ENABLE
+    uint32_t elapsed = LitePort_GetTickMs() - start_time;
+    LITE_PRINT("[==========] %d tests ran. (%u ms)\n", g_litetest_state.total_tests, elapsed);
+    #else
     LITE_PRINT("[==========] %d tests ran.\n", g_litetest_state.total_tests);
+    #endif
 
+    int result;
     if (g_litetest_state.failed_tests > 0) {
         #if LITE_CONFIG_COLOR_ENABLE
         LITE_PRINT(RED("[  FAILED  ]")" %d tests.\n", g_litetest_state.failed_tests);
         #else
         LITE_PRINT("[  FAILED  ] %d tests.\n", g_litetest_state.failed_tests);
         #endif
-        return 1; // 返回非零表示有错误
+        result = 1; // 返回非零表示有错误
     } else {
         #if LITE_CONFIG_COLOR_ENABLE
         LITE_PRINT(GREEN("[  PASSED  ]")" All tests.\n");
         #else
         LITE_PRINT("[  PASSED  ] All tests.\n");
         #endif
-        return 0;
+        result = 0;
     }
-        
+
+    // 5. 调用移植层结束钩子
+    LitePort_Finalize(g_litetest_state.total_tests - g_litetest_state.failed_tests, 
+                      g_litetest_state.failed_tests);
+
+    return result;
 }
 
 // ==========================================
