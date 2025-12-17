@@ -1,3 +1,8 @@
+/**
+ * @file lite_test_io.h
+ * @brief 断言宏定义与 I/O 输出支持
+ */
+
 #ifndef LITE_TEST_IO_H
 #define LITE_TEST_IO_H
 
@@ -6,15 +11,15 @@ extern "C" {
 #endif
 
 #include "../lite_test_config.h"
-#include "../lite_test_port.h"      // 移植层钩子
-#include "lite_test_def.h"          // 需要用到全局状态 g_litetest_state
-#include <string.h>                 // 这里是为了使用 strcmp
-#include <stdint.h>                 // 为了使用 uintptr_t
+#include "../lite_test_port.h"
+#include "lite_test_def.h"
+#include <string.h>
+#include <stdint.h>
 
+// ===================================================
+//  全局状态更新宏
+// ===================================================
 
-// ==========================================
-// 全局状态更新宏
-// ==========================================
 #define GLOBAL_FAILED_TESTS_ADD do { \
     g_litetest_state.failed_tests++; \
 } while(0)
@@ -27,9 +32,10 @@ extern "C" {
     g_litetest_state.total_tests++; \
 } while(0)
 
-// ==========================================
-// 局部状态更新宏
-// ==========================================
+// ---------------------------------------------------
+//  局部状态更新宏
+// ---------------------------------------------------
+
 #if LITE_CONFIG_VERBOSE_ENABLE
 #define LOCAL_ASSERT_TOTAL_ADD do { \
     g_litetest_state.current_assert_total++; \
@@ -43,16 +49,34 @@ extern "C" {
 #define LOCAL_ASSERT_FAIL_ADD do { } while(0)
 #endif
 
+// ===================================================
+//  类型打印支持
+// ===================================================
 
-// ==========================================
-// 类型打印支持 (Generic Printer)
-// ==========================================
+/**
+ * @brief 打印整数值
+ */
 void LiteTest_PrintInt(int val);
-void LiteTest_PrintFloat(double val); // C17: double 兼容 float
+
+/**
+ * @brief 打印浮点数值
+ * @note  C17 标准中 double 兼容 float
+ */
+void LiteTest_PrintFloat(double val);
+
+/**
+ * @brief 打印字符串
+ */
 void LiteTest_PrintString(const char* str);
+
+/**
+ * @brief 打印未知类型（输出地址）
+ */
 void LiteTest_PrintUnknown(const void* val);
 
-// C11 泛型选择器: 根据类型选择打印函数
+/**
+ * @brief C11 泛型选择器，根据类型选择打印函数
+ */
 #define LITE_FORMAT(x) _Generic((x), \
     int:                LiteTest_PrintInt, \
     long:               LiteTest_PrintInt, \
@@ -64,11 +88,21 @@ void LiteTest_PrintUnknown(const void* val);
     default:            LiteTest_PrintUnknown \
 )(x)
 
-// ==========================================
-// 通用原语断言
-// ==========================================
-// 传入操作符 op
-// fmt_op 是操作符的字符串形式，如 "==" 或 ">"
+// ===================================================
+//  EXPECT 系列宏（失败后继续执行）
+// ===================================================
+
+// ---------------------------------------------------
+//  通用原语断言
+// ---------------------------------------------------
+
+/**
+ * @brief 通用比较断言原语
+ * @param expected 期望值
+ * @param actual   实际值
+ * @param op       比较操作符
+ * @param fmt_op   操作符的字符串形式
+ */
 #define LITE_TEST_OP(expected, actual, op, fmt_op) do { \
     __typeof__(expected)   _val_exp = (expected); \
     __typeof__(actual)     _val_act = (actual); \
@@ -87,16 +121,18 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
-// ==========================================
-// 字符串专用断言
-// ==========================================
-// 专门处理 strcmp 逻辑
-// uintptr_t 是为了避免编译器的“死代码检查”
+// ---------------------------------------------------
+//  字符串专用断言
+// ---------------------------------------------------
+
+/**
+ * @brief 字符串相等断言
+ * @note  使用 uintptr_t 强转避免编译器"死代码检查"警告
+ */
 #define LITE_EXPECT_STREQ(expected, actual) do { \
     const char* _sa = (const char*)(uintptr_t)(expected); \
     const char* _sb = (const char*)(uintptr_t)(actual); \
     LOCAL_ASSERT_TOTAL_ADD; \
-    /* 兼容 NULL 情况，防止 strcmp 崩溃 */ \
     int match = (_sa == _sb) || (_sa && _sb && strcmp(_sa, _sb) == 0); \
     if (!match) { \
         LITE_PRINT("[  FAIL    ] %s:%d: Expected string \"%s\", but got \"%s\"\n", \
@@ -109,11 +145,13 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
+/**
+ * @brief 字符串不等断言
+ */
 #define LITE_EXPECT_STRNE(expected, actual) do { \
     const char* _sa = (const char*)(uintptr_t)(expected); \
     const char* _sb = (const char*)(uintptr_t)(actual); \
     LOCAL_ASSERT_TOTAL_ADD; \
-    /* 兼容 NULL 情况，防止 strcmp 崩溃 */ \
     int match = (_sa == _sb) || (_sa && _sb && strcmp(_sa, _sb) == 0); \
     if (match) { \
         LITE_PRINT("[  FAIL    ] %s:%d: Expected strings to be different, but both were \"%s\"\n", \
@@ -126,26 +164,28 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
-// ==========================================
-// 类型检测器 (Type Detector)
-// ==========================================
-// 如果是字符串类型，返回 1，否则返回 0
-// 这是一个常量表达式，编译器会在编译期算出结果
+// ---------------------------------------------------
+//  类型检测器
+// ---------------------------------------------------
+
+/**
+ * @brief 检测是否为字符串类型
+ * @note  编译期常量表达式
+ */
 #define LITE_IS_STRING_TYPE(x) _Generic((x), \
     char*: 1, \
     const char*: 1, \
     default: 0 \
 )
 
-// ==========================================
-// 用户 API: 
-// 智能路由 (The Router)
-// ==========================================
-// 核心逻辑：
-// 利用 if(常量) 进行分支选择。
-// 编译器优化（-O0 以上通常都会做）会把不执行的那个分支完全删掉
-// 即使不删掉，因为我们在 LITE_EXPECT_STREQ 里做了 (const char*)(uintptr_t) 强转，
-// 所以即使把 int 传进去也不会产生编译警告。
+// ---------------------------------------------------
+//  用户 API - 智能路由
+// ---------------------------------------------------
+
+/**
+ * @brief 相等断言（支持数值和字符串）
+ * @note  利用 if(常量) 进行分支选择，编译器会优化删除死代码
+ */
 #define EXPECT_EQ(expected, actual) do { \
     if (LITE_IS_STRING_TYPE(expected)) { \
         LITE_EXPECT_STREQ(expected, actual); \
@@ -154,6 +194,9 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
+/**
+ * @brief 不等断言（支持数值和字符串）
+ */
 #define EXPECT_NE(expected, actual) do { \
     if (LITE_IS_STRING_TYPE(expected)) { \
         LITE_EXPECT_STRNE(expected, actual); \
@@ -162,7 +205,9 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
-
+/**
+ * @brief 条件为真断言
+ */
 #define EXPECT_TRUE(condition) do { \
     LOCAL_ASSERT_TOTAL_ADD; \
     if (!(condition)) { \
@@ -175,6 +220,9 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
+/**
+ * @brief 条件为假断言
+ */
 #define EXPECT_FALSE(condition) do { \
     LOCAL_ASSERT_TOTAL_ADD; \
     if (condition) { \
@@ -195,13 +243,20 @@ void LiteTest_PrintUnknown(const void* val);
 #define EXPECT_GT(expected, actual) LITE_TEST_OP(expected, actual, > , ">")
 #define EXPECT_GE(expected, actual) LITE_TEST_OP(expected, actual, >=, ">=")
 
-// ==========================================
-// ASSERT 系列宏（失败后立即终止当前测试）
-// ==========================================
-// 与 EXPECT 的区别：ASSERT 失败后会 return，终止当前测试用例
-// 适用于后续测试依赖当前断言成功的场景（如指针非空检查）
+// ===================================================
+//  ASSERT 系列宏（失败后立即终止当前测试）
+// ===================================================
 
-// 通用原语断言（带 return）
+/**
+ * @brief ASSERT 与 EXPECT 的区别
+ * @note  ASSERT 失败后会 return，终止当前测试用例
+ *        适用于后续测试依赖当前断言成功的场景（如指针非空检查）
+ */
+
+// ---------------------------------------------------
+//  通用原语断言（带 return）
+// ---------------------------------------------------
+
 #define LITE_ASSERT_OP(expected, actual, op, fmt_op) do { \
     __typeof__(expected)   _val_exp = (expected); \
     __typeof__(actual)     _val_act = (actual); \
@@ -221,7 +276,10 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
-// 字符串断言（带 return）
+// ---------------------------------------------------
+//  字符串断言（带 return）
+// ---------------------------------------------------
+
 #define LITE_ASSERT_STREQ(expected, actual) do { \
     const char* _sa = (const char*)(uintptr_t)(expected); \
     const char* _sb = (const char*)(uintptr_t)(actual); \
@@ -256,7 +314,10 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
-// ASSERT 用户 API（智能路由）
+// ---------------------------------------------------
+//  ASSERT 用户 API（智能路由）
+// ---------------------------------------------------
+
 #define ASSERT_EQ(expected, actual) do { \
     if (LITE_IS_STRING_TYPE(expected)) { \
         LITE_ASSERT_STREQ(expected, actual); \
@@ -309,7 +370,13 @@ void LiteTest_PrintUnknown(const void* val);
 #define ASSERT_GT(expected, actual) LITE_ASSERT_OP(expected, actual, > , ">")
 #define ASSERT_GE(expected, actual) LITE_ASSERT_OP(expected, actual, >=, ">=")
 
-// 空指针断言（常用于嵌入式）
+// ---------------------------------------------------
+//  指针断言（常用于嵌入式）
+// ---------------------------------------------------
+
+/**
+ * @brief 断言指针非空（失败后终止）
+ */
 #define ASSERT_NOT_NULL(ptr) do { \
     LOCAL_ASSERT_TOTAL_ADD; \
     if ((ptr) == NULL) { \
@@ -324,6 +391,9 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
+/**
+ * @brief 断言指针为空（失败后终止）
+ */
 #define ASSERT_NULL(ptr) do { \
     LOCAL_ASSERT_TOTAL_ADD; \
     if ((ptr) != NULL) { \
@@ -338,7 +408,9 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
-// EXPECT 版本的空指针断言
+/**
+ * @brief 断言指针非空（失败后继续）
+ */
 #define EXPECT_NOT_NULL(ptr) do { \
     LOCAL_ASSERT_TOTAL_ADD; \
     if ((ptr) == NULL) { \
@@ -352,6 +424,9 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
+/**
+ * @brief 断言指针为空（失败后继续）
+ */
 #define EXPECT_NULL(ptr) do { \
     LOCAL_ASSERT_TOTAL_ADD; \
     if ((ptr) != NULL) { \
@@ -365,7 +440,7 @@ void LiteTest_PrintUnknown(const void* val);
     } \
 } while(0)
 
-#endif
+#endif // LITE_TEST_IO_H
 
 #ifdef __cplusplus
 }

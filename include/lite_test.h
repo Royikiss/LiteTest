@@ -1,4 +1,9 @@
-// 【入口】用户只需要 include 这个
+/**
+ * @file lite_test.h
+ * @brief LiteTest 框架入口头文件
+ * 
+ * 用户只需要 include 这个文件即可使用全部功能
+ */
 
 #ifndef LITE_TEST_H
 #define LITE_TEST_H
@@ -7,15 +12,23 @@
 extern "C" {
 #endif
 
-// 1. 包含配置
-#include "lite_test_config.h"
+// ===================================================
+//  头文件包含
+// ===================================================
 
-// 2. 包含内部模块
+#include "lite_test_config.h"
 #include "internal/lite_test_def.h"
 #include "internal/lite_test_registry.h"
 #include "internal/lite_test_io.h"
 
-// 3. 声明运行器入口 (将在 src/lite_test.c 实现)
+// ===================================================
+//  公共 API
+// ===================================================
+
+/**
+ * @brief 运行所有已注册的测试用例
+ * @return 0 表示全部通过，非零表示有失败
+ */
 int RUN_ALL_TESTS(void);
 
 #ifdef __cplusplus
