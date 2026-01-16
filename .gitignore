@@ -1,2 +1,11 @@
+# Ignore build output directory
+build/
+
+# Ignore editor/IDE caches
+.cache/
+
+# Optional: object files and temporary files
+*.o
+*~
 # 忽略 my_test 文件
 my_test

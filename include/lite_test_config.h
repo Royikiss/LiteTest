@@ -27,12 +27,12 @@
  * @brief 启用 ANSI 颜色输出
  * @note  嵌入式串口终端可能不支持颜色，建议设为 0
  */
-#define LITE_CONFIG_COLOR_ENABLE    1
+#define LITE_CONFIG_COLOR_ENABLE    0
 
 /**
  * @brief 启用详细模式（显示每个测试的断言统计）
  */
-#define LITE_CONFIG_VERBOSE_ENABLE  1
+#define LITE_CONFIG_VERBOSE_ENABLE  0
 
 /**
  * @brief 启用测试耗时统计
